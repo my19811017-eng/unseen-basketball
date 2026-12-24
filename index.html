@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNSEEN</title>
+<style>
+:root{--bg:#090909;--panel:#171717;--line:#333;--muted:#aaa;--white:#f5f5f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif}
+header{padding:26px 20px 17px;border-bottom:1px solid var(--line)}.brand{font-size:28px;font-weight:900;letter-spacing:5px}.tag{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:5px}
+main{max-width:720px;margin:auto;padding:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+h2{font-size:16px;margin:0 0 13px}h3{font-size:15px;margin:18px 0 8px}.small{color:var(--muted);font-size:12px}.big{font-size:32px;font-weight:800}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+button{background:#f2f2f2;color:#111;border:0;border-radius:9px;padding:11px 13px;font-weight:700;font-size:13px;cursor:pointer;margin:4px 4px 4px 0}
+button.secondary{background:#292929;color:#eee;border:1px solid #444}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin:13px 0}nav button{flex:1;min-width:75px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #303030;font-size:14px;line-height:1.5}.task:last-child{border:0}.task input{accent-color:white;width:18px;height:18px;margin-top:2px;flex:none}
+.hidden{display:none}.timer{font-size:44px;font-weight:800;text-align:center;padding:15px;font-variant-numeric:tabular-nums}
+input[type=number]{background:#222;color:white;border:1px solid #555;border-radius:7px;padding:9px;width:70px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{min-height:42px;border:1px solid #333;border-radius:7px;text-align:center;padding:7px 2px;font-size:12px}.done{background:#eee;color:#111}.rest{background:#444}.today{outline:2px solid white}
+footer{padding:20px;text-align:center;color:#777;font-size:11px}
+</style>
+</head>
+<body>
+<header><div class="brand">UNSEEN</div><div class="tag">YOUR WORK. YOUR STANDARD.</div></header>
+<main>
+<nav><button data-view="home">ホーム</button><button class="secondary" data-view="training">練習チェック</button><button class="secondary" data-view="timer">タイマー</button><button class="secondary" data-view="calendar">カレンダー</button></nav>
+<section id="home">
+<div class="panel"><div class="small">CONSECUTIVE ACHIEVEMENT</div><div class="big" id="streak">0 DAYS</div><div class="small">誰も見ていないところで、自分を磨く。</div></div>
+<div class="panel"><div class="row"><h2>今日の進捗</h2><strong id="progress">0 / 0</strong></div><div id="homeProgress" class="small">今日の練習をチェックしよう。</div><button id="goTraining">練習を始める</button><button class="secondary" id="restBtn">今日は休養日にする</button></div>
+<div class="panel"><h2>今月の達成</h2><div class="big" id="monthCount">0 DAYS</div></div>
+</section>
+<section id="training" class="hidden">
+<div class="panel"><div class="row"><h2>冬休みの練習メニュー</h2><span class="small" id="dateLabel"></span></div>
+<p class="small">目標：毎日継続、質を高く、怠けない。<br>休む時はしっかり休むこと。</p>
+<h3>午前の部</h3><div id="morning"></div>
+<h3>午後の部</h3><div id="afternoon"></div>
+<div class="row"><strong id="trainProgress">0 / 0</strong><button class="secondary" id="clearChecks">チェックをリセット</button></div>
+</div></section>
+<section id="timer" class="hidden"><div class="panel"><h2>練習タイマー</h2>
+<div class="row"><button class="secondary mode" data-mode="session">全体</button><button class="secondary mode" data-mode="menu">メニュー別</button><button class="secondary mode" data-mode="custom">自由設定</button></div>
+<div id="customSet" class="small">分 <input id="mins" type="number" min="0" max="999" value="5"> 秒 <input id="secs" type="number" min="0" max="59" value="0"> <button id="setTimer">設定</button></div>
+<div class="timer" id="clock">05:00</div><div style="text-align:center"><button id="start">スタート</button><button class="secondary" id="pause">一時停止</button><button class="secondary" id="reset">リセット</button></div><p class="small" id="timerNote">自由設定で好きな時間を設定できます。</p></div></section>
+<section id="calendar" class="hidden"><div class="panel"><div class="row"><button class="secondary" id="prevMonth">‹</button><h2 id="monthTitle"></h2><button class="secondary" id="nextMonth">›</button></div><div class="calendar" id="calendarGrid"></div><p class="small">白：達成　グレー：休養日　枠：今日</p></div></section>
+</main><footer>UNSEEN · YOUR WORK. YOUR STANDARD.</footer>
+<script>
+const groups=[
+["morning","午前の部",[
+["☆ 朝6時起床 → 外をランニング。（距離やコースは気分次第）", "run"],
+["① ストレッチ", "stretch",["いつもやってるやつ"]],
+["② ドリブル練習", "dribble",["右、左ドリブル 1分30秒 × 2","低いドリブル 1分 × 2","高いドリブル 1分 × 2","クロスオーバー 1分 × 2","レッグスルー 1分30秒 × 2","バックビハインド 1分30秒 × 2","インサイドアウト左右 1分 × 2","片手で前後左右 1分 × 2"]],
+["③ シュート練習", "shoot",["フォーム確認 10本 in","フリースロー 20本 in","プルアップ右、左 10本 in ずつ","両コーナーのスリー 15本 in ずつ（コーナースリーはドリブルをつかわないで前に軽く出してミートし、シュート）"]]
+]],
+["afternoon","午後の部",[
+["① フィジカル","physical",["パワーポジション 1分 × 2","スクワット 15 × 2","ジャンプランジ 15 × 2","ジャンプスクワット 15 × 2","カーフレイズ 15 × 2","チューブ横歩き 2往復","腕立て 15 × 2","腹筋 15 × 2"]],
+["② クールダウン","cooldown",["ストレッチやプロテイン"]]
+]]
+];
+const items=[];groups.forEach(g=>g[2].forEach(s=>{if(s[2])s[2].forEach((t,i)=>items.push(g[0]+":"+s[1]+":"+i));else items.push(g[0]+":"+s[1])}));
+const total=items.length,key="unseen-v2";let db={days:{}};try{db=JSON.parse(localStorage.getItem(key))||db}catch(e){}
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch(e){alert("この画面では保存できない場合があります。Safariで開いてください。")}}
+function day(k=today()){return db.days[k]||(db.days[k]={checks:{},rest:false})}
+function count(k=today()){return Object.values(day(k).checks).filter(Boolean).length}
+function achieved(k){return !day(k).rest&&count(k)===total}
+function renderGroup(g){let root=document.getElementById(g[0]);root.innerHTML="";g[2].forEach(s=>{let h=document.createElement("h3");h.textContent=s[0];root.append(h);let list=s[2]||[s[0]];if(!s[2])h.remove();list.forEach((t,i)=>{let id=g[0]+":"+s[1]+(s[2]?":"+i:""),l=document.createElement("label");l.className="task";let cb=document.createElement("input");cb.type="checkbox";cb.checked=!!day().checks[id];cb.addEventListener("change",()=>{day().checks[id]=cb.checked;save();refresh()});let span=document.createElement("span");span.textContent=t;l.append(cb,span);root.append(l)})})}
+function renderTasks(){document.getElementById("dateLabel").textContent=today();groups.forEach(renderGroup);refresh()}
+function refresh(){let n=count();document.getElementById("progress").textContent=`${n} / ${total}`;document.getElementById("trainProgress").textContent=`${n} / ${total}`;document.getElementById("homeProgress").textContent=day().rest?"今日は休養日として登録済み":`達成率 ${Math.round(n/total*100)}%`;document.getElementById("streak").textContent=streak()+" DAYS";let now=new Date(),c=0;Object.keys(db.days).forEach(k=>{let d=new Date(k+"T00:00:00");if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()&&achieved(k))c++});document.getElementById("monthCount").textContent=c+" DAYS";renderCalendar()}
+function streak(){let d=new Date(),s=0;for(let i=0;i<370;i++){let k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,v=db.days[k];if(v?.rest){d.setDate(d.getDate()-1);continue}if(achieved(k)){s++;d.setDate(d.getDate()-1);continue}if(k===today()&&count(k)===0){d.setDate(d.getDate()-1);continue}break}return s}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));function show(v){["home","training","timer","calendar"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==v));if(v==="training")renderTasks();if(v==="calendar")renderCalendar()}
+document.getElementById("goTraining").onclick=()=>show("training");
+document.getElementById("restBtn").onclick=()=>{if(confirm("今日は休養日として登録する？")){day().rest=true;save();refresh();renderTasks()}};
+document.getElementById("clearChecks").onclick=()=>{if(confirm("今日のチェックをすべてリセットする？")){day().checks={};day().rest=false;save();renderTasks()}};
+let remaining=300,initial=300,interval=null;function fmt(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}function drawClock(){document.getElementById("clock").textContent=fmt(remaining)}
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{let m=b.dataset.mode;document.getElementById("customSet").classList.toggle("hidden",m!=="custom");document.getElementById("timerNote").textContent=m==="session"?"全体タイマー":m==="menu"?"メニュー別タイマー":"自由設定タイマー";});
+document.getElementById("setTimer").onclick=()=>{remaining=Math.max(0,Number(document.getElementById("mins").value)*60+Number(document.getElementById("secs").value));initial=remaining;drawClock()};
+document.getElementById("start").onclick=()=>{if(interval)return;interval=setInterval(()=>{if(remaining>0){remaining--;drawClock()}else{clearInterval(interval);interval=null;alert("タイマー終了！")}},1000)};
+document.getElementById("pause").onclick=()=>{clearInterval(interval);interval=null};document.getElementById("reset").onclick=()=>{clearInterval(interval);interval=null;remaining=initial;drawClock()};
+let viewDate=new Date();function renderCalendar(){let y=viewDate.getFullYear(),m=viewDate.getMonth();document.getElementById("monthTitle").textContent=`${y}年 ${m+1}月`;let g=document.getElementById("calendarGrid");g.innerHTML="";["日","月","火","水","木","金","土"].forEach(x=>{let e=document.createElement("div");e.className="day";e.textContent=x;g.append(e)});let first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();for(let i=0;i<first;i++)g.append(document.createElement("div"));for(let n=1;n<=last;n++){let k=`${y}-${String(m+1).padStart(2,"0")}-${String(n).padStart(2,"0")}`,e=document.createElement("div");e.className="day";e.textContent=n;if(k===today())e.classList.add("today");if(db.days[k]?.rest)e.classList.add("rest");else if(achieved(k))e.classList.add("done");g.append(e)}}
+document.getElementById("prevMonth").onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};document.getElementById("nextMonth").onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();renderTasks()}});renderTasks();refresh();drawClock();
+</script></body></html>
